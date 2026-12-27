@@ -10,6 +10,12 @@ curl -fsSL "https://raw.githubusercontent.com/$REPO/main/src/goodzfetch.c" -o "$
 mkdir -p "$HOME/.local/bin"
 cc -O2 -std=c11 "$tmp/g.c" -o "$HOME/.local/bin/goodzfetch"
 echo "Installed to ~/.local/bin/goodzfetch"
+if curl -fsSL "https://raw.githubusercontent.com/$REPO/main/logos.db" -o "$tmp/logos.db" 2>/dev/null; then
+    data="${XDG_DATA_HOME:-$HOME/.local/share}/goodzfetch"
+    mkdir -p "$data"
+    cp "$tmp/logos.db" "$data/logos.db"
+    echo "Installed the logo pack"
+fi
 case ":$PATH:" in
     *":$HOME/.local/bin:"*) echo "Run it with: goodzfetch" ;;
     *)

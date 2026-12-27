@@ -99,6 +99,9 @@ save it as `~/.config/goodzfetch/logos/<id>.txt` (`<id>` is `ID` in `/etc/os-rel
 Many designs can also go in one `~/.config/goodzfetch/logos.db`, each preceded by a
 `==> name.txt <==` line. Pick one with `goodzfetch logo name`.
 
+If this repository includes a `logos.db`, every install method adds it, and it takes
+priority over the built-in art. A `logos.db` in your config folder still wins over it.
+
 ## Fonts
 
 Emoji icons need an emoji font (Arch: `noto-fonts-emoji`). Nerd icons need a
@@ -112,7 +115,7 @@ Emoji icons need an emoji font (Arch: `noto-fonts-emoji`). Nerd icons need a
 ## Uninstall
 
     rm ~/.local/bin/goodzfetch        # or: pipx uninstall goodzfetch
-    rm -r ~/.config/goodzfetch
+    rm -r ~/.config/goodzfetch ~/.local/share/goodzfetch
 
 ## License
 

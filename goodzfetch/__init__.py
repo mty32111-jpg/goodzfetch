@@ -2,7 +2,7 @@ import json
 import os
 import subprocess
 
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 BINARY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "goodzfetch-bin")
 
 

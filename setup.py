@@ -1,5 +1,6 @@
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 
@@ -15,6 +16,8 @@ class Build(build_py):
         out = os.path.join(self.build_lib, "goodzfetch", "goodzfetch-bin")
         cc = shlex.split(os.environ.get("CC", "cc"))
         subprocess.check_call([*cc, "-O2", "-std=c11", "src/goodzfetch.c", "-o", out])
+        if os.path.exists("logos.db"):
+            shutil.copy("logos.db", os.path.dirname(out))
 
 
 class Binary(Distribution):
@@ -24,7 +27,7 @@ class Binary(Distribution):
 
 setup(
     name="goodzfetch",
-    version="1.4.0",
+    version="1.5.0",
     description="A fast, riceable system fetch for Linux",
     packages=["goodzfetch"],
     cmdclass={"build_py": Build},

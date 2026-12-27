@@ -19,7 +19,7 @@
 #include <unistd.h>
 #include <wchar.h>
 
-#define VERSION "1.4.0"
+#define VERSION "1.5.0"
 #ifndef POWER_DIR
 #define POWER_DIR "/sys/class/power_supply"
 #endif
@@ -766,34 +766,50 @@ static int load_file(const char *path) {
     return 1;
 }
 
-/* logos.db: any number of designs, each preceded by a "==> name.txt <==" line */
-static int load_db(const char *name) {
-    char path[LEN + 16], line[LEN], want[300];
-    config_path(path, LEN);
-    char *slash = strrchr(path, '/');
-    if (!slash) return 0;
-    strcpy(slash, "/logos.db");
-    FILE *f = fopen(path, "r");
-    if (!f) return 0;
-    snprintf(want, sizeof want, "==> %.200s.txt <==", name);
-    int in = 0;
-    while (nlogo < MAXL && fgets(line, sizeof line, f)) {
-        line[strcspn(line, "\r\n")] = 0;
-        if (!strncmp(line, "==> ", 4)) {
-            if (in) break;
-            in = !strcasecmp(line, want);
-        } else if (in) COPY(logo[nlogo], line), nlogo++;
+/* logos.db is looked for in the user's config first, then wherever an installer put one */
+static FILE *open_db(int which) {
+    char path[LEN + 64] = "", exe[LEN] = "";
+    const char *data = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
+    if (which == 0) {
+        config_path(path, LEN);
+        if (strrchr(path, '/')) strcpy(strrchr(path, '/'), "/logos.db");
+    } else if (which == 1) {
+        if (data && *data) snprintf(path, sizeof path, "%s/goodzfetch/logos.db", data);
+        else if (home) snprintf(path, sizeof path, "%s/.local/share/goodzfetch/logos.db", home);
+    } else {
+        if (readlink("/proc/self/exe", exe, sizeof exe - 1) <= 0 || !strrchr(exe, '/')) return NULL;
+        *strrchr(exe, '/') = 0;
+        snprintf(path, sizeof path, "%s/%s", exe, which == 2 ? "logos.db" : "../share/goodzfetch/logos.db");
     }
-    fclose(f);
-    while (nlogo && !logo[nlogo - 1][strspn(logo[nlogo - 1], " \t")]) nlogo--;
+    return fopen(path, "r");
+}
+#define DB_PLACES 4
+
+/* Format: any number of designs, each preceded by a "==> name.txt <==" line */
+static int load_db(const char *name) {
+    char line[LEN], want[300];
+    snprintf(want, sizeof want, "==> %.200s.txt <==", name);
+    for (int which = 0; which < DB_PLACES && !nlogo; which++) {
+        FILE *f = open_db(which);
+        if (!f) continue;
+        int in = 0;
+        while (nlogo < MAXL && fgets(line, sizeof line, f)) {
+            line[strcspn(line, "\r\n")] = 0;
+            if (!strncmp(line, "==> ", 4)) {
+                if (in) break;
+                in = !strcasecmp(line, want);
+            } else if (in) COPY(logo[nlogo], line), nlogo++;
+        }
+        fclose(f);
+        while (nlogo && !logo[nlogo - 1][strspn(logo[nlogo - 1], " \t")]) nlogo--;
+    }
     return nlogo > 0;
 }
 
 static void random_logo(void) {
-    char path[LEN + 16], line[LEN], pick[200] = "";
-    config_path(path, LEN);
-    if (strrchr(path, '/')) strcpy(strrchr(path, '/'), "/logos.db");
-    FILE *f = fopen(path, "r");
+    char line[LEN], pick[200] = "";
+    FILE *f = NULL;
+    for (int which = 0; !f && which < DB_PLACES; which++) f = open_db(which);
     unsigned seen = 0;
     while (f && fgets(line, sizeof line, f)) {
         char *end = strncmp(line, "==> ", 4) ? NULL : strstr(line, ".txt <==");
