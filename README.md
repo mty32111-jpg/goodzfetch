@@ -8,13 +8,13 @@ A fast, riceable system fetch for Linux, written in C with a thin Python wrapper
 
 You need a C compiler and curl. On Arch: `sudo pacman -S --needed base-devel curl`
 
-    curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/goodzfetch/main/install.sh | sh
+    curl -fsSL https://raw.githubusercontent.com/mty32111-jpg/goodzfetch/main/install.sh | sh
 
 Then run `goodzfetch`. Run the same install line again to update.
 
 Other ways:
 
-    pipx install git+https://github.com/YOUR_USERNAME/goodzfetch    # needs Python
+    pipx install git+https://github.com/mty32111-jpg/goodzfetch    # needs Python
     make install                                                   # from a clone
 
 ## Commands

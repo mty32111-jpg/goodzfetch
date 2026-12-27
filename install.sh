@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-REPO="${GOODZFETCH_REPO:-YOUR_USERNAME/goodzfetch}"
+REPO="${GOODZFETCH_REPO:-mty32111-jpg/goodzfetch}"
 [ "$(uname -s)" = Linux ] || { echo "Linux only" >&2; exit 1; }
 command -v cc >/dev/null || { echo "Install a C compiler first (gcc or clang)" >&2; exit 1; }
 
